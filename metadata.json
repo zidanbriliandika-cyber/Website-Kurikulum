@@ -1,0 +1,6 @@
+{
+  "name": "SIM Kurikulum SDIQU Al Bahjah Cirebon",
+  "description": "Sistem Informasi Kurikulum dan Administrasi Guru SDIQU Al Bahjah Cirebon dengan autentikasi Google, manajemen peran, dashboard monitoring, dan pengelolaan Data Master.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

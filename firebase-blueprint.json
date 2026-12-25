@@ -1,0 +1,987 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna SIM Kurikulum dan peran akses aplikasi.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID Firebase Auth pengguna."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Email Google pengguna."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nama lengkap pengguna."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "URL foto profil pengguna."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["pending", "admin", "kepala_sekolah", "guru"],
+          "description": "Peran pengguna dalam sistem."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "active", "disabled"],
+          "description": "Status persetujuan akun."
+        },
+        "nip": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Nomor Induk Pegawai atau NUPTK."
+        },
+        "noHp": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Nomor telepon aktif."
+        },
+        "jabatan": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Jabatan atau tugas tambahan."
+        },
+        "catatanAdmin": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Catatan persetujuan dari admin."
+        },
+        "guruId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Relasi opsional ke dokumen data master guru."
+        },
+        "guruInviteHash": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Hash SHA-256 email guru untuk auto-linking login Google."
+        },
+        "assignedKelasIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Daftar ID kelas yang diajar guru (pembatasan akses data santri)."
+        },
+        "consentAcceptedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu persetujuan penggunaan data pribadi."
+        },
+        "consentVersion": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Versi pernyataan persetujuan data pribadi."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan akun (serverTimestamp)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir (serverTimestamp)."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Penanda otoritas Admin terverifikasi.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "PublicStats": {
+      "title": "PublicStats",
+      "description": "Ringkasan statistik non-pribadi untuk halaman beranda publik.",
+      "type": "object",
+      "properties": {
+        "totalSantri": {
+          "type": "number",
+          "description": "Jumlah santri aktif."
+        },
+        "totalGuru": {
+          "type": "number",
+          "description": "Jumlah guru aktif."
+        },
+        "totalKelas": {
+          "type": "number",
+          "description": "Jumlah rombel kelas."
+        },
+        "totalMapel": {
+          "type": "number",
+          "description": "Jumlah mata pelajaran."
+        },
+        "tahunAjaranAktif": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Label tahun ajaran aktif."
+        },
+        "semesterAktif": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Label semester aktif."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["totalSantri", "totalGuru", "totalKelas", "totalMapel", "tahunAjaranAktif", "semesterAktif", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Pengumuman resmi sekolah yang tampil di halaman beranda dan dashboard.",
+      "type": "object",
+      "properties": {
+        "judul": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "isi": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "tanggal": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "kategori": {
+          "type": "string",
+          "enum": ["Akademik", "Kurikulum", "Pesantren", "Umum"]
+        },
+        "aktif": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["judul", "isi", "tanggal", "kategori", "aktif", "authorId", "authorName", "createdAt", "updatedAt"]
+    },
+    "TahunAjaran": {
+      "title": "TahunAjaran",
+      "description": "Data master tahun ajaran akademik.",
+      "type": "object",
+      "properties": {
+        "nama": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "status": { "type": "string", "enum": ["aktif", "arsip"] },
+        "tanggalMulai": { "type": "string", "maxLength": 20 },
+        "tanggalSelesai": { "type": "string", "maxLength": 20 },
+        "keterangan": { "type": "string", "maxLength": 300 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nama", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Semester": {
+      "title": "Semester",
+      "description": "Data master semester Ganjil/Genap.",
+      "type": "object",
+      "properties": {
+        "nama": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "tahunAjaranId": { "type": "string", "maxLength": 128 },
+        "tahunAjaranNama": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["aktif", "arsip"] },
+        "tanggalMulai": { "type": "string", "maxLength": 20 },
+        "tanggalSelesai": { "type": "string", "maxLength": 20 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nama", "tahunAjaranId", "tahunAjaranNama", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Kelas": {
+      "title": "Kelas",
+      "description": "Data master rombongan belajar kelas.",
+      "type": "object",
+      "properties": {
+        "nama": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tingkat": { "type": "number" },
+        "waliKelasId": { "type": "string", "maxLength": 128 },
+        "waliKelasNama": { "type": "string", "maxLength": 120 },
+        "tahunAjaranId": { "type": "string", "maxLength": 128 },
+        "tahunAjaranNama": { "type": "string", "maxLength": 30 },
+        "kapasitas": { "type": "number" },
+        "ruangan": { "type": "string", "maxLength": 60 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nama", "tingkat", "kapasitas", "ownerId", "createdAt", "updatedAt"]
+    },
+    "MataPelajaran": {
+      "title": "MataPelajaran",
+      "description": "Data master mata pelajaran kurikulum nasional, diniyah, dan tahfidz.",
+      "type": "object",
+      "properties": {
+        "kode": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "kelompok": { "type": "string", "enum": ["Diniyah", "Tahfidz", "Umum", "Muatan Lokal"] },
+        "kkm": { "type": "number" },
+        "jamPerMinggu": { "type": "number" },
+        "tingkat": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kode", "nama", "kelompok", "kkm", "jamPerMinggu", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Guru": {
+      "title": "Guru",
+      "description": "Data direktori non-sensitif guru/ustadz/ustadzah. Data pribadi & kepegawaian disimpan terpisah di koleksi guruPii.",
+      "type": "object",
+      "properties": {
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "jenisKelamin": { "type": "string", "enum": ["L", "P"] },
+        "jabatan": { "type": "string", "maxLength": 100 },
+        "mapelUtama": { "type": "string", "maxLength": 100 },
+        "mapelDiampu": { "type": "array", "items": { "type": "string" } },
+        "kelasDiampuIds": { "type": "array", "items": { "type": "string" } },
+        "kelasDiampuNames": { "type": "array", "items": { "type": "string" } },
+        "waliKelasId": { "type": "string", "maxLength": 128 },
+        "waliKelasNama": { "type": "string", "maxLength": 60 },
+        "tugasTambahan": { "type": "string", "maxLength": 200 },
+        "foto": { "type": "string", "maxLength": 80000 },
+        "status": { "type": "string", "enum": ["aktif", "nonaktif"] },
+        "userUid": { "type": "string", "maxLength": 128 },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nama", "jenisKelamin", "jabatan", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "GuruPii": {
+      "title": "GuruPii",
+      "description": "Data pribadi dan kepegawaian sensitif guru. Admin & Kepala/Waka membaca semua; Guru hanya membaca dan memperbarui profil non-kepegawaian miliknya.",
+      "type": "object",
+      "properties": {
+        "guruId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userUid": { "type": "string", "maxLength": 128 },
+        "nik": { "type": "string", "maxLength": 20 },
+        "nip": { "type": "string", "maxLength": 40 },
+        "nuptk": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "noHp": { "type": "string", "maxLength": 30 },
+        "tempatLahir": { "type": "string", "maxLength": 80 },
+        "tanggalLahir": { "type": "string", "maxLength": 20 },
+        "agama": { "type": "string", "maxLength": 30 },
+        "alamat": { "type": "string", "maxLength": 300 },
+        "statusKepegawaian": { "type": "string", "enum": ["", "PNS", "PPPK", "GTY", "GTT", "Honorer"] },
+        "tmt": { "type": "string", "maxLength": 20 },
+        "golongan": { "type": "string", "maxLength": 60 },
+        "statusSertifikasi": { "type": "string", "enum": ["", "Sudah", "Belum"] },
+        "noSertifikat": { "type": "string", "maxLength": 60 },
+        "pendidikanTerakhir": { "type": "string", "maxLength": 60 },
+        "jurusan": { "type": "string", "maxLength": 100 },
+        "perguruanTinggi": { "type": "string", "maxLength": 120 },
+        "tahunLulus": { "type": "string", "maxLength": 10 },
+        "riwayatPelatihan": { "type": "array", "items": { "type": "object" } },
+        "catatan": { "type": "string", "maxLength": 500 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["guruId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "GuruEmailInvite": {
+      "title": "GuruEmailInvite",
+      "description": "Indeks hash SHA-256 email guru untuk menghubungkan otomatis akun Google ke profil Guru saat login pertama.",
+      "type": "object",
+      "properties": {
+        "guruId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "assignedKelasIds": { "type": "array", "items": { "type": "string" } },
+        "active": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["guruId", "email", "assignedKelasIds", "active", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Santri": {
+      "title": "Santri",
+      "description": "Data akademik non-sensitif santri (Guru hanya membaca santri di kelas yang ia ajar). Data pribadi sensitif disimpan terpisah di koleksi santriPii.",
+      "type": "object",
+      "properties": {
+        "nis": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "jenisKelamin": { "type": "string", "enum": ["L", "P"] },
+        "kelasId": { "type": "string", "maxLength": 128 },
+        "kelasNama": { "type": "string", "maxLength": 60 },
+        "tingkat": { "type": "number" },
+        "tahunMasuk": { "type": "string", "maxLength": 10 },
+        "foto": { "type": "string", "maxLength": 80000 },
+        "targetHafalan": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["aktif", "lulus", "pindah", "keluar"] },
+        "isDraft": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nis", "nama", "jenisKelamin", "tingkat", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "SantriPii": {
+      "title": "SantriPii",
+      "description": "Data pribadi sensitif santri (NIK, NISN, TTL, alamat, orang tua/wali, riwayat kesehatan). Hanya Admin dan Kepala Sekolah/Waka yang membaca.",
+      "type": "object",
+      "properties": {
+        "santriId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "nisn": { "type": "string", "maxLength": 30 },
+        "nik": { "type": "string", "maxLength": 20 },
+        "namaPanggilan": { "type": "string", "maxLength": 60 },
+        "tempatLahir": { "type": "string", "maxLength": 80 },
+        "tanggalLahir": { "type": "string", "maxLength": 20 },
+        "agama": { "type": "string", "maxLength": 30 },
+        "anakKe": { "type": "string", "maxLength": 10 },
+        "jumlahSaudara": { "type": "string", "maxLength": 10 },
+        "alamat": { "type": "string", "maxLength": 300 },
+        "rtRw": { "type": "string", "maxLength": 20 },
+        "desa": { "type": "string", "maxLength": 80 },
+        "kecamatan": { "type": "string", "maxLength": 80 },
+        "kabupaten": { "type": "string", "maxLength": 80 },
+        "provinsi": { "type": "string", "maxLength": 80 },
+        "kodePos": { "type": "string", "maxLength": 12 },
+        "namaAyah": { "type": "string", "maxLength": 120 },
+        "pekerjaanAyah": { "type": "string", "maxLength": 100 },
+        "namaIbu": { "type": "string", "maxLength": 120 },
+        "pekerjaanIbu": { "type": "string", "maxLength": 100 },
+        "namaWali": { "type": "string", "maxLength": 120 },
+        "pekerjaanWali": { "type": "string", "maxLength": 100 },
+        "noHpWali": { "type": "string", "maxLength": 30 },
+        "penghasilan": { "type": "string", "maxLength": 60 },
+        "asalSekolah": { "type": "string", "maxLength": 120 },
+        "tanggalDiterima": { "type": "string", "maxLength": 20 },
+        "golonganDarah": { "type": "string", "maxLength": 10 },
+        "riwayatPenyakit": { "type": "string", "maxLength": 400 },
+        "catatanKhusus": { "type": "string", "maxLength": 500 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["santriId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "SantriKelasHistory": {
+      "title": "SantriKelasHistory",
+      "description": "Riwayat perpindahan kelas, kenaikan kelas, mutasi, keluar, dan kelulusan santri.",
+      "type": "object",
+      "properties": {
+        "santriId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tahunAjaran": { "type": "string", "maxLength": 30 },
+        "kelasId": { "type": "string", "maxLength": 128 },
+        "kelasNama": { "type": "string", "maxLength": 60 },
+        "jenis": { "type": "string", "enum": ["masuk", "naik_kelas", "pindah_kelas", "mutasi", "keluar", "lulus"] },
+        "tanggal": { "type": "string", "maxLength": 20 },
+        "alasan": { "type": "string", "maxLength": 300 },
+        "sekolahTujuan": { "type": "string", "maxLength": 160 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["santriId", "tahunAjaran", "kelasNama", "jenis", "tanggal", "ownerId", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Log audit tak dapat diubah untuk setiap perubahan data santri, guru, peran, dan persetujuan privasi.",
+      "type": "object",
+      "properties": {
+        "entityType": { "type": "string", "enum": ["santri", "guru", "user", "kelas", "pengaturan"] },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "entityName": { "type": "string", "maxLength": 150 },
+        "action": { "type": "string", "enum": ["create", "update", "delete", "restore", "hard_delete", "status_change", "bulk_move", "import", "role_change", "consent", "photo_upload"] },
+        "summary": { "type": "string", "maxLength": 400 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["pending", "admin", "kepala_sekolah", "guru"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entityType", "entityId", "entityName", "action", "summary", "actorUid", "actorName", "actorRole", "createdAt"]
+    },
+    "BebanMengajarSettings": {
+      "title": "BebanMengajarSettings",
+      "description": "Pengaturan batas minimal dan maksimal jam mengajar guru per minggu.",
+      "type": "object",
+      "properties": {
+        "minJam": { "type": "number" },
+        "maxJam": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["minJam", "maxJam", "updatedBy", "updatedAt"]
+    },
+    "MonitoringNote": {
+      "title": "MonitoringNote",
+      "description": "Catatan monitoring kurikulum dari Kepala Sekolah/Waka Kurikulum atau Admin.",
+      "type": "object",
+      "properties": {
+        "judul": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "isi": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "sasaran": { "type": "string", "maxLength": 80 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorRole": { "type": "string", "enum": ["admin", "kepala_sekolah"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["judul", "isi", "sasaran", "authorId", "authorName", "authorRole", "createdAt", "updatedAt"]
+    },
+    "AppMeta": {
+      "title": "AppMeta",
+      "description": "Penanda metadata sistem seperti status pengisian data awal.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededBy", "updatedAt"]
+    },
+    "JurnalMengajar": {
+      "title": "JurnalMengajar",
+      "description": "Catatan jurnal mengajar harian guru beserta media, metode, kendala, dan tindak lanjut.",
+      "type": "object",
+      "properties": {
+        "tanggal": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "kelasId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kelasNama": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mapelId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mapelNama": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "materi": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "kegiatanPembelajaran": { "type": "string", "minLength": 3, "maxLength": 1500 },
+        "media": { "type": "string", "maxLength": 300 },
+        "metode": { "type": "string", "maxLength": 300 },
+        "kendala": { "type": "string", "maxLength": 800 },
+        "tindakLanjut": { "type": "string", "maxLength": 800 },
+        "guruUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guruNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tanggal", "kelasId", "kelasNama", "mapelId", "mapelNama", "materi", "kegiatanPembelajaran", "guruUid", "guruNama", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AbsensiSantri": {
+      "title": "AbsensiSantri",
+      "description": "Catatan kehadiran harian santri per kelas dan mata pelajaran.",
+      "type": "object",
+      "properties": {
+        "tanggal": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "bulan": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^[0-9]{4}-[0-9]{2}$" },
+        "kelasId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kelasNama": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mapelId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mapelNama": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "santriId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "santriNis": { "type": "string", "maxLength": 30 },
+        "santriNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["H", "I", "S", "A"] },
+        "catatan": { "type": "string", "maxLength": 200 },
+        "guruUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guruNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tanggal", "bulan", "kelasId", "kelasNama", "mapelId", "mapelNama", "santriId", "santriNama", "status", "guruUid", "guruNama", "ownerId", "createdAt", "updatedAt"]
+    },
+    "BobotNilai": {
+      "title": "BobotNilai",
+      "description": "Pengaturan bobot persentase komponen penilaian (total harus 100%).",
+      "type": "object",
+      "properties": {
+        "harian": { "type": "number" },
+        "tugas": { "type": "number" },
+        "pts": { "type": "number" },
+        "pas": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["harian", "tugas", "pts", "pas", "updatedBy", "updatedAt"]
+    },
+    "NilaiSantri": {
+      "title": "NilaiSantri",
+      "description": "Nilai santri per kelas, mata pelajaran, dan semester.",
+      "type": "object",
+      "properties": {
+        "semesterId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "semesterNama": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "kelasId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kelasNama": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mapelId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mapelNama": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "santriId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "santriNis": { "type": "string", "maxLength": 30 },
+        "santriNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "harian": { "type": "number" },
+        "tugas": { "type": "number" },
+        "pts": { "type": "number" },
+        "pas": { "type": "number" },
+        "nilaiAkhir": { "type": "number" },
+        "predikat": { "type": "string", "enum": ["A", "B", "C", "D"] },
+        "catatan": { "type": "string", "maxLength": 200 },
+        "guruUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guruNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["semesterId", "semesterNama", "kelasId", "kelasNama", "mapelId", "mapelNama", "santriId", "santriNama", "harian", "tugas", "pts", "pas", "nilaiAkhir", "predikat", "guruUid", "guruNama", "ownerId", "createdAt", "updatedAt"]
+    },
+    "TugasSantri": {
+      "title": "TugasSantri",
+      "description": "Daftar tugas santri yang dibuat oleh guru per kelas dan mata pelajaran beserta tenggat waktu.",
+      "type": "object",
+      "properties": {
+        "judul": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "deskripsi": { "type": "string", "maxLength": 1000 },
+        "kelasId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kelasNama": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mapelId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mapelNama": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "tenggat": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "guruUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guruNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["judul", "kelasId", "kelasNama", "mapelId", "mapelNama", "tenggat", "guruUid", "guruNama", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PengumpulanTugas": {
+      "title": "PengumpulanTugas",
+      "description": "Status pengumpulan tugas per santri (Sudah, Belum, Terlambat).",
+      "type": "object",
+      "properties": {
+        "tugasId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kelasId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "santriId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "santriNis": { "type": "string", "maxLength": 30 },
+        "santriNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["sudah", "belum", "terlambat"] },
+        "tanggalKumpul": { "type": "string", "maxLength": 20 },
+        "catatan": { "type": "string", "maxLength": 200 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tugasId", "kelasId", "santriId", "santriNama", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PerangkatAjar": {
+      "title": "PerangkatAjar",
+      "description": "Daftar perangkat ajar (Modul Ajar/RPM, ATP, Program Tahunan, Program Semester) per guru, mapel, dan semester beserta review Kepala Sekolah/Waka.",
+      "type": "object",
+      "properties": {
+        "jenis": { "type": "string", "enum": ["Modul Ajar/RPM", "ATP", "Program Tahunan", "Program Semester"] },
+        "judul": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "semesterId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "semesterNama": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mapelId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mapelNama": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "kelasInfo": { "type": "string", "maxLength": 60 },
+        "linkDrive": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["belum", "dikumpulkan", "disetujui", "revisi"] },
+        "tanggalKumpul": { "type": "string", "maxLength": 20 },
+        "catatanReview": { "type": "string", "maxLength": 800 },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "reviewedAt": { "type": "string", "maxLength": 30 },
+        "guruUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guruNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jenis", "judul", "semesterId", "semesterNama", "mapelId", "mapelNama", "status", "guruUid", "guruNama", "ownerId", "createdAt", "updatedAt"]
+    },
+    "JadwalPelajaran": {
+      "title": "JadwalPelajaran",
+      "description": "Slot jadwal pelajaran mingguan (hari x jam ke-) per kelas, mata pelajaran, dan guru.",
+      "type": "object",
+      "properties": {
+        "hari": { "type": "string", "enum": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] },
+        "jamKe": { "type": "number" },
+        "waktuMulai": { "type": "string", "maxLength": 10 },
+        "waktuSelesai": { "type": "string", "maxLength": 10 },
+        "kelasId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kelasNama": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mapelId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mapelNama": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "guruId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guruNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ruangan": { "type": "string", "maxLength": 60 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hari", "jamKe", "kelasId", "kelasNama", "mapelId", "mapelNama", "guruId", "guruNama", "ownerId", "createdAt", "updatedAt"]
+    },
+    "GuruPengganti": {
+      "title": "GuruPengganti",
+      "description": "Catatan penugasan guru pengganti (badal) ketika guru berhalangan mengajar.",
+      "type": "object",
+      "properties": {
+        "tanggal": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "hari": { "type": "string", "enum": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] },
+        "jadwalId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "jamKe": { "type": "number" },
+        "kelasId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kelasNama": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "mapelId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mapelNama": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "guruBerhalanganId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guruBerhalanganNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "alasan": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "guruPenggantiId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guruPenggantiNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "catatan": { "type": "string", "maxLength": 300 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tanggal", "hari", "jadwalId", "jamKe", "kelasId", "kelasNama", "mapelId", "mapelNama", "guruBerhalanganId", "guruBerhalanganNama", "alasan", "guruPenggantiId", "guruPenggantiNama", "ownerId", "createdAt", "updatedAt"]
+    },
+    "KehadiranGuruManual": {
+      "title": "KehadiranGuruManual",
+      "description": "Catatan manual kehadiran mengajar guru untuk melengkapi rekap otomatis dari Jurnal Mengajar.",
+      "type": "object",
+      "properties": {
+        "tanggal": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Hadir", "Izin", "Sakit", "Dinas", "Alpa"] },
+        "jamMengajar": { "type": "number" },
+        "keterangan": { "type": "string", "maxLength": 300 },
+        "guruUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guruNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tanggal", "status", "jamMengajar", "guruUid", "guruNama", "ownerId", "createdAt", "updatedAt"]
+    },
+    "CatatanPerkembangan": {
+      "title": "CatatanPerkembangan",
+      "description": "Catatan perkembangan santri per tanggal dan aspek akademik, akhlak, atau ibadah.",
+      "type": "object",
+      "properties": {
+        "tanggal": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "santriId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "santriNis": { "type": "string", "maxLength": 30 },
+        "santriNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kelasId": { "type": "string", "maxLength": 128 },
+        "kelasNama": { "type": "string", "maxLength": 60 },
+        "aspek": { "type": "string", "enum": ["Akademik", "Akhlak", "Ibadah"] },
+        "catatan": { "type": "string", "minLength": 3, "maxLength": 1200 },
+        "guruUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "guruNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tanggal", "santriId", "santriNama", "aspek", "catatan", "guruUid", "guruNama", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PengingatAdministrasi": {
+      "title": "PengingatAdministrasi",
+      "description": "Pengingat batas pengumpulan administrasi guru dan pengingat dari Kepala Sekolah/Waka.",
+      "type": "object",
+      "properties": {
+        "judul": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "kategori": { "type": "string", "enum": ["Jurnal Mengajar", "Absensi Santri", "Input Nilai", "Modul Ajar/RPM", "ATP", "Prota/Promes", "Umum"] },
+        "tenggat": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "targetGuruUid": { "type": "string", "maxLength": 128 },
+        "targetGuruNama": { "type": "string", "maxLength": 120 },
+        "pesan": { "type": "string", "maxLength": 600 },
+        "selesai": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["judul", "kategori", "tenggat", "selesai", "authorId", "authorName", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ProgramKurikulum": {
+      "title": "ProgramKurikulum",
+      "description": "Program kerja kurikulum harian, mingguan, bulanan, dan tahunan.",
+      "type": "object",
+      "properties": {
+        "periode": { "type": "string", "enum": ["Harian", "Mingguan", "Bulanan", "Tahunan"] },
+        "tanggalMulai": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "tanggalSelesai": { "type": "string", "maxLength": 20 },
+        "judul": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "penanggungJawab": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "deskripsi": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["Direncanakan", "Berjalan", "Selesai"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["periode", "tanggalMulai", "judul", "penanggungJawab", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "DatabaseModul": {
+      "title": "DatabaseModul",
+      "description": "Katalog modul ajar per mapel, kelas, fase, semester, penyusun, tahun, dan tag.",
+      "type": "object",
+      "properties": {
+        "judul": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "mapelId": { "type": "string", "maxLength": 128 },
+        "mapelNama": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "kelas": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "fase": { "type": "string", "enum": ["Fase A", "Fase B", "Fase C", "Umum"] },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap", "Ganjil & Genap"] },
+        "penyusun": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tahun": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "linkBerkas": { "type": "string", "maxLength": 500 },
+        "tags": { "type": "string", "maxLength": 250 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["judul", "mapelNama", "kelas", "fase", "semester", "penyusun", "tahun", "linkBerkas", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Kelas6Santri": {
+      "title": "Kelas6Santri",
+      "description": "Data akademik non-sensitif santri kelas 6 (kelulusan, melanjutkan sekolah, dan pengambilan ijazah).",
+      "type": "object",
+      "properties": {
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nis": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "angkatan": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "statusLulus": { "type": "string", "enum": ["Aktif", "Lulus", "Tidak Lulus"] },
+        "tahunLulus": { "type": "string", "maxLength": 10 },
+        "sekolahTujuan": { "type": "string", "maxLength": 160 },
+        "jenjangTujuan": { "type": "string", "maxLength": 40 },
+        "tahunMelanjutkan": { "type": "string", "maxLength": 10 },
+        "ijazahStatus": { "type": "string", "enum": ["Belum", "Sudah"] },
+        "ijazahTanggal": { "type": "string", "maxLength": 20 },
+        "ijazahPengambil": { "type": "string", "maxLength": 120 },
+        "ijazahKeterangan": { "type": "string", "maxLength": 300 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nama", "nis", "angkatan", "statusLulus", "ijazahStatus", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Kelas6SantriPii": {
+      "title": "Kelas6SantriPii",
+      "description": "Data pribadi sensitif santri kelas 6 (NISN, alamat, nama dan pekerjaan orang tua). Hanya dapat dibaca Admin dan Kepala Sekolah/Waka; hanya dapat diubah Admin.",
+      "type": "object",
+      "properties": {
+        "santriId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "angkatan": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "nisn": { "type": "string", "maxLength": 30 },
+        "alamat": { "type": "string", "maxLength": 300 },
+        "namaOrangTua": { "type": "string", "maxLength": 120 },
+        "pekerjaanOrangTua": { "type": "string", "maxLength": 100 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["santriId", "angkatan", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Kelas6NilaiUjian": {
+      "title": "Kelas6NilaiUjian",
+      "description": "Rekap nilai Ujian Sekolah (US) atau TKA per santri kelas 6 per mata pelajaran.",
+      "type": "object",
+      "properties": {
+        "santriId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "santriNis": { "type": "string", "maxLength": 30 },
+        "santriNama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "angkatan": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "mapelNama": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "nilai": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["santriId", "santriNama", "angkatan", "mapelNama", "nilai", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna dan status persetujuan peran."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Daftar penanda admin terverifikasi."
+    },
+    "/publicStats/{statId}": {
+      "schema": { "$ref": "#/entities/PublicStats" },
+      "description": "Statistik publik tanpa data pribadi untuk halaman beranda."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Pengumuman resmi sekolah."
+    },
+    "/tahunAjaran/{id}": {
+      "schema": { "$ref": "#/entities/TahunAjaran" },
+      "description": "Data master tahun ajaran."
+    },
+    "/semester/{id}": {
+      "schema": { "$ref": "#/entities/Semester" },
+      "description": "Data master semester."
+    },
+    "/kelas/{id}": {
+      "schema": { "$ref": "#/entities/Kelas" },
+      "description": "Data master kelas/rombel."
+    },
+    "/mataPelajaran/{id}": {
+      "schema": { "$ref": "#/entities/MataPelajaran" },
+      "description": "Data master mata pelajaran."
+    },
+    "/guru/{id}": {
+      "schema": { "$ref": "#/entities/Guru" },
+      "description": "Direktori non-sensitif guru/ustadz/ustadzah."
+    },
+    "/guruPii/{id}": {
+      "schema": { "$ref": "#/entities/GuruPii" },
+      "description": "Data pribadi dan kepegawaian sensitif guru."
+    },
+    "/guruEmailInvites/{emailHash}": {
+      "schema": { "$ref": "#/entities/GuruEmailInvite" },
+      "description": "Lookup hash SHA-256 email untuk auto-link login Google ke profil guru."
+    },
+    "/santri/{id}": {
+      "schema": { "$ref": "#/entities/Santri" },
+      "description": "Data akademik non-sensitif santri (Guru hanya membaca santri di kelas yang ia ajar)."
+    },
+    "/santriPii/{id}": {
+      "schema": { "$ref": "#/entities/SantriPii" },
+      "description": "Data pribadi sensitif santri (khusus Admin dan Kepala Sekolah/Waka)."
+    },
+    "/santriKelasHistory/{id}": {
+      "schema": { "$ref": "#/entities/SantriKelasHistory" },
+      "description": "Riwayat kelas, mutasi, keluar, dan kelulusan santri."
+    },
+    "/activityLogs/{id}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Log audit immutable perubahan data santri, guru, peran, dan persetujuan."
+    },
+    "/monitoringNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/MonitoringNote" },
+      "description": "Catatan monitoring Kepala Sekolah/Waka Kurikulum dan Admin."
+    },
+    "/appMeta/{metaId}": {
+      "schema": { "$ref": "#/entities/AppMeta" },
+      "description": "Penanda status inisialisasi data."
+    },
+    "/jurnalMengajar/{id}": {
+      "schema": { "$ref": "#/entities/JurnalMengajar" },
+      "description": "Jurnal mengajar harian guru (Guru hanya melihat miliknya sendiri; Admin/Kepala/Waka melihat semua)."
+    },
+    "/absensiSantri/{id}": {
+      "schema": { "$ref": "#/entities/AbsensiSantri" },
+      "description": "Absensi harian santri per kelas dan mata pelajaran."
+    },
+    "/appSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/BobotNilai" },
+      "description": "Pengaturan bobot komponen nilai (dokumen bobotNilai)."
+    },
+    "/nilaiSantri/{id}": {
+      "schema": { "$ref": "#/entities/NilaiSantri" },
+      "description": "Nilai santri per kelas, mata pelajaran, dan semester."
+    },
+    "/tugasSantri/{id}": {
+      "schema": { "$ref": "#/entities/TugasSantri" },
+      "description": "Tugas santri yang dibuat guru per kelas dan mata pelajaran."
+    },
+    "/pengumpulanTugas/{id}": {
+      "schema": { "$ref": "#/entities/PengumpulanTugas" },
+      "description": "Checklist status pengumpulan tugas per santri."
+    },
+    "/perangkatAjar/{id}": {
+      "schema": { "$ref": "#/entities/PerangkatAjar" },
+      "description": "Daftar Modul Ajar/RPM, ATP, Program Tahunan, dan Program Semester beserta review pimpinan."
+    },
+    "/jadwalPelajaran/{id}": {
+      "schema": { "$ref": "#/entities/JadwalPelajaran" },
+      "description": "Jadwal pelajaran mingguan per kelas dan guru."
+    },
+    "/guruPengganti/{id}": {
+      "schema": { "$ref": "#/entities/GuruPengganti" },
+      "description": "Riwayat dan rekap penugasan guru pengganti."
+    },
+    "/kehadiranGuruManual/{id}": {
+      "schema": { "$ref": "#/entities/KehadiranGuruManual" },
+      "description": "Input manual kehadiran mengajar guru."
+    },
+    "/catatanPerkembangan/{id}": {
+      "schema": { "$ref": "#/entities/CatatanPerkembangan" },
+      "description": "Catatan perkembangan santri aspek akademik, akhlak, dan ibadah."
+    },
+    "/pengingatAdministrasi/{id}": {
+      "schema": { "$ref": "#/entities/PengingatAdministrasi" },
+      "description": "Pengingat batas pengumpulan administrasi guru."
+    },
+    "/programKurikulum/{id}": {
+      "schema": { "$ref": "#/entities/ProgramKurikulum" },
+      "description": "Program kerja kurikulum harian, mingguan, bulanan, dan tahunan."
+    },
+    "/databaseModul/{id}": {
+      "schema": { "$ref": "#/entities/DatabaseModul" },
+      "description": "Katalog database modul ajar dan tautan unduhan."
+    },
+    "/kelas6Santri/{id}": {
+      "schema": { "$ref": "#/entities/Kelas6Santri" },
+      "description": "Data akademik non-sensitif santri kelas 6."
+    },
+    "/kelas6SantriPii/{id}": {
+      "schema": { "$ref": "#/entities/Kelas6SantriPii" },
+      "description": "Data pribadi sensitif santri kelas 6 (khusus Admin dan Kepala Sekolah/Waka)."
+    },
+    "/kelas6NilaiUs/{id}": {
+      "schema": { "$ref": "#/entities/Kelas6NilaiUjian" },
+      "description": "Rekap nilai Ujian Sekolah (US) per santri kelas 6 per mapel."
+    },
+    "/kelas6NilaiTka/{id}": {
+      "schema": { "$ref": "#/entities/Kelas6NilaiUjian" },
+      "description": "Rekap nilai TKA per santri kelas 6 per mapel."
+    }
+  }
+}
